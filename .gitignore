@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.server.pid
+.server.log
+exports/
+dist-gh-pages/
+.DS_Store

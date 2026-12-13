@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-ui-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>政企架构图与框架图可视化编辑器</title>
+  <link rel="stylesheet" href="./static/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Studio Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="5" rx="1.5"></rect>
+            <rect x="3" y="10" width="8" height="5" rx="1.5"></rect>
+            <rect x="13" y="10" width="8" height="5" rx="1.5"></rect>
+            <rect x="3" y="17" width="18" height="4" rx="1.5"></rect>
+          </svg>
+        </div>
+        <div class="brand-info">
+          <div class="brand-title">政企架构图与框架图编辑器</div>
+          <div class="brand-sub" id="mode-subtitle">零代码自动对齐 · 纯系统字体 · 支持 SVG / 2× PNG / 原生可编辑 PPTX</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="btn-group-inline">
+          <button class="btn btn-subtle btn-sm" id="btn-undo" type="button" title="撤销 (Ctrl/Cmd+Z)" disabled>↩ 撤销</button>
+          <button class="btn btn-subtle btn-sm" id="btn-redo" type="button" title="重做 (Ctrl/Cmd+Shift+Z)" disabled>↪ 重做</button>
+        </div>
+        <div class="btn-group-inline">
+          <button class="btn btn-secondary btn-sm" id="btn-import-json" type="button">导入 JSON</button>
+          <button class="btn btn-secondary btn-sm" id="btn-export-json" type="button">保存 JSON</button>
+        </div>
+        <div class="btn-group-inline">
+          <button class="btn btn-secondary btn-sm" id="btn-export-svg" type="button">导出 SVG</button>
+          <button class="btn btn-secondary btn-sm" id="btn-export-png" type="button">超清 2× PNG</button>
+          <button class="btn btn-primary btn-sm" id="btn-export-pptx" type="button">导出可编辑 PPTX</button>
+        </div>
+        <button class="btn btn-icon" id="btn-ui-theme" type="button" title="切换工作台深色/浅色界面" aria-label="切换工作台深色/浅色界面">
+          <span id="ui-theme-icon">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <input type="file" id="hidden-json-input" accept=".json,application/json" hidden>
+
+    <!-- Template & Theme Strip -->
+    <section class="control-ribbon" aria-label="模板与主题切换">
+      <div class="ribbon-group">
+        <span class="ribbon-label">预置模板</span>
+        <div class="pill-bar" id="template-pills"></div>
+      </div>
+      <div class="ribbon-group">
+        <span class="ribbon-label">画布主题</span>
+        <div class="pill-bar" id="theme-pills"></div>
+      </div>
+    </section>
+
+    <!-- Main 2-Pane Studio -->
+    <main class="studio-main">
+      <!-- Left: Structured Form Editor -->
+      <aside class="editor-pane" aria-label="结构化配置编辑">
+        <div class="editor-pane-header">
+          <div class="editor-tabs" role="tablist">
+            <button class="etab active" data-tab="basic" type="button" role="tab">标题与布局</button>
+            <button class="etab" data-tab="layers" type="button" role="tab">层级与卡片</button>
+            <button class="etab" data-tab="guards" type="button" role="tab">护航栏与结论</button>
+          </div>
+          <button class="btn btn-xs btn-subtle" id="btn-reset-template" type="button" title="还原当前模板默认内容">重置</button>
+        </div>
+
+        <div class="editor-scroll" id="editor-scroll">
+          <!-- Tab 1: Basic Info & Layout -->
+          <div class="tab-panel" id="tab-basic">
+            <div class="field-group">
+              <label for="inp-title">架构图主标题</label>
+              <input type="text" id="inp-title" placeholder="输入主标题...">
+            </div>
+            <div class="field-group">
+              <label for="inp-subtitle">副标题 / 核心定位说明</label>
+              <input type="text" id="inp-subtitle" placeholder="输入一句话副标题...">
+            </div>
+            <div class="field-row-2">
+              <div class="field-group">
+                <label for="inp-badge">右上角视图标签</label>
+                <input type="text" id="inp-badge" placeholder="如：总体架构视图">
+              </div>
+              <div class="field-group">
+                <label for="sel-layout">版式骨架</label>
+                <select id="sel-layout">
+                  <option value="layered">分层架构（上下分层）</option>
+                  <option value="dual_column">左右双栏（双轮治理）</option>
+                  <option value="swimlane">阶段泳道（横向流程）</option>
+                  <option value="matrix">多方案选型对比矩阵</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-check-row">
+              <label class="check-label">
+                <input type="checkbox" id="chk-connectors">
+                <span>显示层级 / 阶段流向箭头</span>
+              </label>
+            </div>
+            <div class="tip-box">
+              <strong>零代码排版说明：</strong>所有层级、模块卡片、护航栏与结论条均按 16:9（1600×900）自动等比对齐，纯系统字体无外部依赖，直接粘贴进汇报 PPT 或导出为原生可编辑 `.pptx` 即可汇报。
+            </div>
+          </div>
+
+          <!-- Tab 2: Layers & Cards -->
+          <div class="tab-panel hidden" id="tab-layers">
+            <div class="section-bar">
+              <span class="section-count" id="layers-count-label">共 4 个层级</span>
+              <button class="btn btn-xs btn-primary" id="btn-add-layer" type="button">+ 新增层级 / 栏位</button>
+            </div>
+            <div class="layers-accordion" id="layers-editor-list"></div>
+          </div>
+
+          <!-- Tab 3: Left/Right Guard Sidebars & Bottom Conclusion -->
+          <div class="tab-panel hidden" id="tab-guards">
+            <div class="subcard">
+              <div class="subcard-head">
+                <label class="check-label">
+                  <input type="checkbox" id="chk-left-sb">
+                  <strong>左侧护航竖栏</strong>
+                </label>
+                <select id="sel-left-sb-color" class="mini-select" aria-label="左侧护航栏颜色"></select>
+              </div>
+              <div class="field-group">
+                <label for="inp-left-sb-title">左栏标题</label>
+                <input type="text" id="inp-left-sb-title" placeholder="如：安全认证与合规护航">
+              </div>
+              <div class="field-group">
+                <label for="txt-left-sb-items">护航条目（每行一条）</label>
+                <textarea id="txt-left-sb-items" rows="4" placeholder="每行输入一条能力项..."></textarea>
+              </div>
+            </div>
+
+            <div class="subcard">
+              <div class="subcard-head">
+                <label class="check-label">
+                  <input type="checkbox" id="chk-right-sb">
+                  <strong>右侧护航竖栏</strong>
+                </label>
+                <select id="sel-right-sb-color" class="mini-select" aria-label="右侧护航栏颜色"></select>
+              </div>
+              <div class="field-group">
+                <label for="inp-right-sb-title">右栏标题</label>
+                <input type="text" id="inp-right-sb-title" placeholder="如：运维监控与计量治理">
+              </div>
+              <div class="field-group">
+                <label for="txt-right-sb-items">护航条目（每行一条）</label>
+                <textarea id="txt-right-sb-items" rows="4" placeholder="每行输入一条治理项..."></textarea>
+              </div>
+            </div>
+
+            <div class="subcard">
+              <div class="subcard-head">
+                <label class="check-label">
+                  <input type="checkbox" id="chk-footer">
+                  <strong>底部核心结论条</strong>
+                </label>
+              </div>
+              <div class="field-group">
+                <label for="inp-footer-badge">结论徽章文字</label>
+                <input type="text" id="inp-footer-badge" placeholder="如：核心结论 / 推荐建议">
+              </div>
+              <div class="field-group">
+                <label for="txt-footer-text">一句话核心结论</label>
+                <textarea id="txt-footer-text" rows="2" placeholder="输入汇报给领导的一句话核心结论..."></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right: Live 16:9 Vector SVG Canvas -->
+      <section class="canvas-pane" aria-label="16:9 实时矢量预览画布">
+        <div class="canvas-toolbar">
+          <div class="canvas-status">
+            <span class="badge-pill" id="canvas-layout-badge">分层架构 · 1600×900 矢量</span>
+            <span class="canvas-hint">点击画布中任意区域可快速跳转编辑</span>
+          </div>
+          <div class="canvas-meta" id="canvas-stats">4 层 · 12 张模块卡片</div>
+        </div>
+
+        <div class="canvas-stage">
+          <div class="svg-viewport-16x9" id="svg-preview-container"></div>
+        </div>
+
+        <div class="canvas-footer">
+          <span id="autosave-status">已自动保存至本机浏览器</span>
+          <span id="pptx-mode-hint">本机服务模式：支持 100% 原生无阴影可编辑 .pptx 导出</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="./static/templates.js"></script>
+  <script src="./static/app.js"></script>
+</body>
+</html>
